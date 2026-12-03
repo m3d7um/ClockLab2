@@ -1,0 +1,49 @@
+name: Build ClockLab for Windows
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v7
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore project
+        run: dotnet restore ClockLab.sln
+
+      - name: Publish Windows application
+        run: dotnet publish ClockLab/ClockLab.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output publish
+
+      - name: Create ZIP archive
+        shell: pwsh
+        run: Compress-Archive -Path publish/* -DestinationPath ClockLab-win-x64.zip -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ClockLab-win-x64
+          path: ClockLab-win-x64.zip
+          if-no-files-found: error
+
+      - name: Create GitHub Release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create $env:GITHUB_REF_NAME .\ClockLab-win-x64.zip --title "ClockLab $env:GITHUB_REF_NAME" --notes "Готовая сборка ClockLab для Windows x64. Распакуйте архив и запустите ClockLab.exe."
