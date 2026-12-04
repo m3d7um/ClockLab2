@@ -1,11 +1,11 @@
-name: Build ClockLab for Windows
+name: Build ClockLab MAUI for Windows
 
 on:
   push:
-    branches: [main, master]
-    tags: ["v*"]
+    branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
-    branches: [main, master]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -19,31 +19,34 @@ jobs:
       - name: Get source code
         uses: actions/checkout@v7
 
-      - name: Install .NET 8 SDK
+      - name: Install .NET 10 SDK
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
+
+      - name: Install MAUI Windows workload
+        run: dotnet workload install maui-windows
 
       - name: Restore project
-        run: dotnet restore ClockLab.sln
+        run: dotnet restore ClockLab.csproj
 
       - name: Publish Windows application
-        run: dotnet publish ClockLab/ClockLab.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output publish
+        run: dotnet publish ClockLab.csproj -f net10.0-windows10.0.19041.0 -c Release -p:RuntimeIdentifierOverride=win-x64 -p:WindowsPackageType=None -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -o publish
 
       - name: Create ZIP archive
         shell: pwsh
-        run: Compress-Archive -Path publish/* -DestinationPath ClockLab-win-x64.zip -Force
+        run: Compress-Archive -Path publish\* -DestinationPath ClockLab-MAUI-win-x64.zip -Force
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
-          name: ClockLab-win-x64
-          path: ClockLab-win-x64.zip
+          name: ClockLab-MAUI-win-x64
+          path: ClockLab-MAUI-win-x64.zip
           if-no-files-found: error
 
-      - name: Create GitHub Release for version tags
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create $env:GITHUB_REF_NAME .\ClockLab-win-x64.zip --title "ClockLab $env:GITHUB_REF_NAME" --notes "Готовая сборка ClockLab для Windows x64. Распакуйте архив и запустите ClockLab.exe."
+      - name: Attach application to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ClockLab-MAUI-win-x64.zip
+          generate_release_notes: true

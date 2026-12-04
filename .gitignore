@@ -1,6 +1,8 @@
 .vs/
 **/bin/
 **/obj/
-publish/
+.idea/
 *.user
 *.suo
+publish/
+artifacts/

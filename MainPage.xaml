@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ClockLab.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ClockLab"
+    Title="ClockLab"
+    BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid Padding="26" RowDefinitions="Auto,*" ColumnDefinitions="*,*"
+          RowSpacing="20" ColumnSpacing="20">
+
+        <VerticalStackLayout Grid.Row="0" Grid.ColumnSpan="2" Spacing="4">
+            <Label Text="CLOCKLAB" FontSize="28" FontAttributes="Bold"
+                   TextColor="{StaticResource TextColor}" HorizontalOptions="Center" />
+            <Label Text="Аналоговые часы и секундомер" FontSize="13"
+                   TextColor="{StaticResource MutedColor}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <Border Grid.Row="1" Grid.Column="0" Padding="18"
+                BackgroundColor="{StaticResource PanelBackground}"
+                Stroke="#303B4A" StrokeThickness="1"
+                StrokeShape="RoundRectangle 18">
+            <VerticalStackLayout Spacing="18" VerticalOptions="Center">
+                <Label Text="СЕКУНДОМЕР" FontSize="15" FontAttributes="Bold"
+                       TextColor="{StaticResource AccentColor}" HorizontalOptions="Center" />
+
+                <controls:StopwatchControl x:Name="StopwatchDisplay" HeightRequest="170" />
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Button Grid.Column="0" Text="Старт" Clicked="OnStartClicked"
+                            BackgroundColor="#287A62" TextColor="White"
+                            CornerRadius="10" />
+                    <Button Grid.Column="1" Text="Пауза" Clicked="OnPauseClicked"
+                            BackgroundColor="#3A4658" TextColor="White"
+                            CornerRadius="10" />
+                    <Button Grid.Column="2" Text="Сброс" Clicked="OnResetClicked"
+                            BackgroundColor="#3A4658" TextColor="White"
+                            CornerRadius="10" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="1" Padding="18"
+                BackgroundColor="{StaticResource PanelBackground}"
+                Stroke="#303B4A" StrokeThickness="1"
+                StrokeShape="RoundRectangle 18">
+            <VerticalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label Text="ТЕКУЩЕЕ ВРЕМЯ" FontSize="15" FontAttributes="Bold"
+                       TextColor="{StaticResource AccentColor}" HorizontalOptions="Center" />
+                <controls:ClockControl HeightRequest="310" />
+                <Label Text="Время берётся из системных часов компьютера" FontSize="11"
+                       TextColor="{StaticResource MutedColor}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

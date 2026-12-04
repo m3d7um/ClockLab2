@@ -1,36 +1,55 @@
-# ClockLab — лабораторная работа «Часы»
+# ClockLab — лабораторная работа №2
 
-Небольшое настольное приложение на C# и WPF (.NET 8).
+Небольшое приложение на **.NET MAUI 10** для Windows.
 
 ## Что реализовано
 
-- Аналоговые часы показывают системное время компьютера. Циферблат, деления и стрелки нарисованы графическими примитивами в отдельном компоненте `ClockControl`.
-- Секундомер: старт, пауза и сброс.
-- Значение секундомера нарисовано точечной матрицей 5×7 в компоненте `DotMatrixDisplay`: цифры и двоеточия строятся из кругов, без `TextBlock`, `Label` и `ProgressBar` для отображения времени.
-- GitHub Actions собирает приложение только на Windows (`windows-latest`) и публикует ZIP-архив готового приложения.
-- При отправке тега вида `v1.0` workflow дополнительно создаёт GitHub Release с архивом приложения.
+- Аналоговые часы показывают системное время компьютера с точностью до секунды.
+- Секундомер: старт, пауза и сброс; отображение `минуты:секунды:сотые`.
+- Циферблат и цифры секундомера рисуются графическими примитивами через `GraphicsView` и `ICanvas`.
+- Часы вынесены в отдельный переиспользуемый компонент `ClockControl`.
+- Секундомер вынесен в `StopwatchControl`.
+- GitHub Actions собирает приложение только для Windows x64.
 
-## Запуск в Visual Studio
+## Открытие в Visual Studio
 
-1. Откройте `ClockLab.sln`.
-2. Убедитесь, что установлен workload «Разработка классических приложений .NET» и .NET 8 SDK.
-3. Запустите проект сочетанием Ctrl+F5.
+1. Установить Visual Studio 2026 и рабочую нагрузку **.NET Multi-platform App UI development**.
+2. Открыть `ClockLab.sln`.
+3. Выбрать `Debug` и `Windows Machine`.
+4. Запустить через `F5` или `Ctrl+F5`.
 
-## Сборка вручную
-
-В терминале из папки с решением выполните:
+Проверить установку MAUI workload можно в терминале:
 
 ```powershell
-dotnet publish ClockLab/ClockLab.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+dotnet workload list
 ```
 
-## Публикация через GitHub Actions
+Для установки Windows workload через SDK 10:
 
-1. Создайте пустой репозиторий на GitHub.
-2. Загрузите в него содержимое этой папки (включая скрытую папку `.github`).
-3. Отправьте файлы в ветку `main` или `master`.
-4. Откройте вкладку **Actions**. Workflow `Build ClockLab for Windows` автоматически соберёт приложение.
-5. Готовый ZIP можно скачать внизу страницы завершённого запуска workflow в блоке **Artifacts**.
-6. Для отдельной страницы загрузки в **Releases** создайте и отправьте тег, например `v1.0`. После успешной сборки workflow автоматически прикрепит ZIP к релизу.
+```powershell
+dotnet workload install maui-windows
+```
 
-Приложение собирается для Windows x64 и публикуется вместе с .NET runtime, поэтому на компьютере пользователя не требуется отдельно устанавливать .NET 8.
+## Сборка для GitHub
+
+Workflow находится в `.github/workflows/windows-build.yml`.
+
+При push в ветку `main` GitHub Actions:
+
+1. Устанавливает .NET 10 SDK.
+2. Устанавливает MAUI Windows workload.
+3. Публикует приложение для Windows x64.
+4. Создаёт ZIP и сохраняет его как Artifact.
+
+При push тега вида `v1.0` workflow также прикрепляет ZIP к GitHub Release.
+
+## Структура
+
+- `MainPage.xaml` — интерфейс.
+- `MainPage.xaml.cs` — кнопки и логика секундомера.
+- `ClockControl.cs` — компонент аналоговых часов и их отрисовка.
+- `StopwatchControl.cs` — компонент секундомера и графическая отрисовка цифр.
+- `MauiProgram.cs`, `App.xaml` — запуск MAUI.
+- `Platforms/Windows` — стандартная точка входа Windows.
+
+В проекте нет сторонних NuGet-библиотек и MVVM-архитектуры.
