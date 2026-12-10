@@ -11,6 +11,7 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+        StopwatchDisplay.Value = FormatElapsed(_stopwatch.Elapsed);
     }
 
     private void OnStartClicked(object sender, EventArgs e)
@@ -22,7 +23,7 @@ public partial class MainPage : ContentPage
 
         Dispatcher.StartTimer(TimeSpan.FromMilliseconds(30), () =>
         {
-            StopwatchDisplay.Elapsed = _stopwatch.Elapsed;
+            StopwatchDisplay.Value = FormatElapsed(_stopwatch.Elapsed);
             return _stopwatch.IsRunning;
         });
     }
@@ -30,12 +31,22 @@ public partial class MainPage : ContentPage
     private void OnPauseClicked(object sender, EventArgs e)
     {
         _stopwatch.Stop();
-        StopwatchDisplay.Elapsed = _stopwatch.Elapsed;
+        StopwatchDisplay.Value = FormatElapsed(_stopwatch.Elapsed);
     }
 
     private void OnResetClicked(object sender, EventArgs e)
     {
         _stopwatch.Reset();
-        StopwatchDisplay.Elapsed = TimeSpan.Zero;
+        StopwatchDisplay.Value = FormatElapsed(_stopwatch.Elapsed);
+    }
+
+    // Формат времени формируется здесь, вне графического компонента.
+    private static string FormatElapsed(TimeSpan elapsed)
+    {
+        int minutes = (int)elapsed.TotalMinutes;
+        int seconds = elapsed.Seconds;
+        int hundredths = elapsed.Milliseconds / 10;
+
+        return $"{minutes:00}:{seconds:00}:{hundredths:00}";
     }
 }

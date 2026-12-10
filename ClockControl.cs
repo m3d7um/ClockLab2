@@ -18,7 +18,7 @@ public class ClockControl : ContentView
 
         Content = view;
 
-        Dispatcher.StartTimer(TimeSpan.FromSeconds(1), () =>
+        Dispatcher.StartTimer(TimeSpan.FromMilliseconds(16), () =>
         {
             view.Invalidate();
             return true;

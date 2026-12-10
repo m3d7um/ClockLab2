@@ -3,7 +3,7 @@ using Microsoft.Maui.Graphics;
 
 namespace ClockLab;
 
-// Секундомер. Цифры рисуются линиями на GraphicsView.
+// Компонент секундомера. Получает строку Value извне и рисует её символы.
 public class StopwatchControl : ContentView
 {
     private readonly GraphicsView _view;
@@ -22,19 +22,20 @@ public class StopwatchControl : ContentView
         Content = _view;
     }
 
-    public TimeSpan Elapsed
+    // Строка для отображения задаётся снаружи компонента.
+    public string Value
     {
-        get => _drawable.Elapsed;
+        get => _drawable.Value;
         set
         {
-            _drawable.Elapsed = value;
+            _drawable.Value = value ?? string.Empty;
             _view.Invalidate();
         }
     }
 
     private class StopwatchDrawable : IDrawable
     {
-        public TimeSpan Elapsed { get; set; }
+        public string Value { get; set; } = "00:00:00";
 
         private static readonly int[][] Digits =
         {
@@ -55,36 +56,76 @@ public class StopwatchControl : ContentView
             canvas.FillColor = Color.FromArgb("#0D141C");
             canvas.FillRectangle(dirtyRect);
 
-            int minutes = (int)Elapsed.TotalMinutes % 100;
-            int seconds = Elapsed.Seconds;
-            int hundredths = Elapsed.Milliseconds / 10;
-            string value = $"{minutes:00}{seconds:00}{hundredths:00}";
+            if (string.IsNullOrEmpty(Value))
+                return;
 
-            float digitWidth = Math.Min(38f, dirtyRect.Width / 9.5f);
-            float digitHeight = Math.Min(78f, dirtyRect.Height * 0.62f);
-            float gap = digitWidth * 0.17f;
-            float colonWidth = digitWidth * 0.34f;
-            float totalWidth = digitWidth * 6 + gap * 5 + colonWidth * 2;
+            // Считаем ширину строки по количеству и типу символов.
+            float totalUnits = 0;
+            for (int i = 0; i < Value.Length; i++)
+            {
+                totalUnits += GetCharacterWidth(Value[i]);
+                if (i < Value.Length - 1)
+                    totalUnits += 0.16f;
+            }
+
+            if (totalUnits <= 0)
+                return;
+
+            // Масштаб подбирается и по ширине, и по высоте области.
+            float digitWidth = Math.Min(38f,
+                Math.Min(dirtyRect.Width * 0.90f / totalUnits,
+                         dirtyRect.Height * 0.62f / 2.05f));
+
+            if (digitWidth <= 0)
+                return;
+
+            float digitHeight = digitWidth * 2.05f;
+            float gap = digitWidth * 0.16f;
+            float colonWidth = digitWidth * 0.38f;
+            float totalWidth = 0;
+
+            for (int i = 0; i < Value.Length; i++)
+            {
+                totalWidth += GetCharacterWidth(Value[i]) * digitWidth;
+                if (i < Value.Length - 1)
+                    totalWidth += gap;
+            }
+
             float x = dirtyRect.X + (dirtyRect.Width - totalWidth) / 2f;
             float y = dirtyRect.Y + (dirtyRect.Height - digitHeight) / 2f;
 
-            for (int i = 0; i < value.Length; i++)
+            // Каждый символ обрабатывается отдельно: цифра или двоеточие.
+            foreach (char symbol in Value)
             {
-                DrawDigit(canvas, value[i] - '0', x, y, digitWidth, digitHeight);
-                x += digitWidth;
+                float characterWidth = GetCharacterWidth(symbol) * digitWidth;
 
-                if (i < 5)
+                if (symbol >= '0' && symbol <= '9')
                 {
-                    x += gap;
-                    if (i == 1 || i == 3)
-                    {
-                        canvas.FillColor = Color.FromArgb("#62E6BE");
-                        canvas.FillCircle(x + colonWidth / 2, y + digitHeight * 0.36f, 3);
-                        canvas.FillCircle(x + colonWidth / 2, y + digitHeight * 0.68f, 3);
-                        x += colonWidth;
-                    }
+                    DrawDigit(canvas, symbol - '0', x, y, digitWidth, digitHeight);
                 }
+                else if (symbol == ':')
+                {
+                    canvas.FillColor = Color.FromArgb("#62E6BE");
+                    float dotRadius = Math.Max(1.5f, digitWidth * 0.075f);
+                    float centerX = x + colonWidth / 2f;
+                    canvas.FillCircle(centerX, y + digitHeight * 0.36f, dotRadius);
+                    canvas.FillCircle(centerX, y + digitHeight * 0.68f, dotRadius);
+                }
+
+                x += characterWidth + gap;
             }
+        }
+
+        private static float GetCharacterWidth(char symbol)
+        {
+            if (symbol == ':')
+                return 0.38f;
+
+            if (symbol >= '0' && symbol <= '9')
+                return 1f;
+
+            // Для неизвестного символа оставляем место, но не рисуем его.
+            return 0.6f;
         }
 
         private static void DrawDigit(ICanvas canvas, int digit, float x, float y,
@@ -93,7 +134,7 @@ public class StopwatchControl : ContentView
             int[] active = Digits[digit];
             float middle = y + height / 2f;
             float inset = width * 0.14f;
-            canvas.StrokeSize = Math.Max(2.5f, width * 0.11f);
+            canvas.StrokeSize = Math.Max(1.5f, width * 0.11f);
 
             for (int i = 0; i < 7; i++)
             {
